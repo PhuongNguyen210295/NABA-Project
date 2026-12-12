@@ -1,38 +1,45 @@
-﻿using Microsoft.AspNetCore.Http;
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection;
-using System.Threading.Tasks;
+﻿using System.Security.Cryptography;
+using System.Text;
 
 namespace BlogAPI.Middleware
 {
+    /// <summary>
+    /// Rejects any request that does not send the configured key in the "ApiKey" header.
+    /// </summary>
     public class ApiKeyMiddleware
     {
+        private const string ApiKeyName = "ApiKey";
         private readonly RequestDelegate _next;
-        private const string APIKEYNAME = "ApiKey";
 
         public ApiKeyMiddleware(RequestDelegate next)
         {
             _next = next;
         }
-        public async Task InvokeAsync(HttpContext context)
+
+        public async Task InvokeAsync(HttpContext context, IConfiguration configuration)
         {
-            if(!context.Request.Headers.TryGetValue(APIKEYNAME,out var extractedApiKey))
+            if (!context.Request.Headers.TryGetValue(ApiKeyName, out var extractedApiKey))
             {
-                context.Response.StatusCode = 401;
-                await context.Response.WriteAsync("Api Key was not provided.");
+                context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+                await context.Response.WriteAsync("API key was not provided.");
                 return;
             }
-            var appSettings = context.RequestServices.GetRequiredService<IConfiguration>();
-            var apiKey = appSettings.GetValue<string>(APIKEYNAME);
 
-            if (!apiKey.Equals(extractedApiKey))
+            var apiKey = configuration.GetValue<string>(ApiKeyName);
+            if (string.IsNullOrEmpty(apiKey) || !KeysMatch(apiKey, extractedApiKey.ToString()))
             {
-                context.Response.StatusCode = 401;
+                context.Response.StatusCode = StatusCodes.Status401Unauthorized;
                 await context.Response.WriteAsync("Unauthorized client.");
                 return;
             }
 
             await _next(context);
         }
+
+        // Compares in constant time so the key can't be guessed from response timing.
+        private static bool KeysMatch(string expected, string actual) =>
+            CryptographicOperations.FixedTimeEquals(
+                Encoding.UTF8.GetBytes(expected),
+                Encoding.UTF8.GetBytes(actual));
     }
 }

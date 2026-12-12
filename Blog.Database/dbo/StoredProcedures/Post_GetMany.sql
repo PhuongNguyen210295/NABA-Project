@@ -1,9 +1,8 @@
-﻿CREATE PROCEDURE [dbo].[Post_GetMany]
-	
+CREATE PROCEDURE [dbo].[Post_GetMany]
 AS
 begin
 	set nocount on
-	select *
+	select PostId, Title, Content, UserId, Created
 	from dbo.Phuong_Posts
-	order By Created
+	order by Created
 end

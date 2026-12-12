@@ -68,7 +68,6 @@
     <Build Include="dbo\StoredProcedures\Post_Insert.sql" />
     <Build Include="dbo\StoredProcedures\Post_Update.sql" />
     <Build Include="dbo\StoredProcedures\Post_Delete.sql" />
-    <Build Include="dbo\StoredProcedures\Post_Exists.sql" />
     <Build Include="dbo\StoredProcedures\Posts_GetBySearch.sql" />
     <Build Include="dbo\Tables\Phuong_User.sql" />
     <Build Include="dbo\StoredProcedures\User_GetMany.sql" />
